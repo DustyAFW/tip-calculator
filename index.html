@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小费计算器</title>
+<meta name="theme-color" content="#f4f0e6">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,650&family=Outfit:wght@400;500;600&display=swap">
+<script>(function(){try{var t=localStorage.getItem("tip-theme");if(t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");}catch(e){}})();</script>
+<style>
+/* Rebuilt from source/src/styles.css (Tailwind v4) as plain CSS. */
+:root{--paper:#f4f0e6;--card:#fffdf8;--ink:#1c1914;--muted:#6e675e;--line:#e4dccf;--accent:#1f6a45;--on-accent:#f3fff7;color-scheme:light}
+html[data-theme="dark"]{--paper:#121410;--card:#1c201b;--ink:#f3efe6;--muted:#a39b8f;--line:#31362f;--accent:#8fd4ad;--on-accent:#102117;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100dvh;background:var(--paper);color:var(--ink);font-family:"Outfit",ui-sans-serif,system-ui,sans-serif;line-height:1.5}
+button{cursor:pointer;font:inherit;color:inherit}
+input{font:inherit}
+main{margin:0 auto;display:flex;min-height:100dvh;width:100%;max-width:28rem;flex-direction:column;padding:2rem 1.25rem}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
+.eyebrow{margin:0;font-size:.875rem;font-weight:500;letter-spacing:.025em;color:var(--muted)}
+h1{margin:.25rem 0 0;font-family:"Fraunces",ui-serif,Georgia,serif;font-size:2.25rem;font-weight:500;letter-spacing:-.025em}
+#theme-toggle{display:flex;width:2.75rem;height:2.75rem;flex-shrink:0;align-items:center;justify-content:center;border-radius:9999px;border:1px solid var(--line);background:var(--card)}
+#theme-toggle svg{width:1.25rem;height:1.25rem}
+.sun{display:none}html[data-theme="dark"] .sun{display:block}html[data-theme="dark"] .moon{display:none}
+.lead{margin:.75rem 0 0;color:var(--muted)}
+section{margin-top:2rem;border-radius:1.5rem;border:1px solid var(--line);background:var(--card);padding:1.25rem}
+label{display:block}
+label+label,.field{margin-top:1.5rem}
+.lbl{font-size:.875rem;font-weight:500;color:var(--muted)}
+.row{margin-top:.5rem;display:flex;align-items:baseline;gap:.5rem;border-bottom:1px solid var(--line);padding-bottom:.5rem}
+.row:focus-within{border-color:var(--accent)}
+.sym{font-size:1.5rem;color:var(--muted)}
+.row input{min-width:0;flex:1;background:transparent;border:0;outline:none;font-size:1.875rem;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.row input::placeholder{color:color-mix(in srgb,var(--muted) 40%,transparent)}
+.presets{margin-top:1rem;display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+.presets button{height:2.75rem;border-radius:9999px;border:1px solid var(--line);background:transparent;font-size:.875rem;font-weight:500}
+.presets button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.results{margin:1.5rem 0 0;border-top:1px solid var(--line);padding-top:1rem;display:grid;gap:.75rem}dd{margin:0}
+.results .line{display:flex;justify-content:space-between;align-items:baseline}
+.results .total{font-size:1.25rem;font-weight:600}
+.num{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <p class="eyebrow">即时计算</p>
+      <h1>小费计算器</h1>
+    </div>
+    <button type="button" id="theme-toggle" aria-label="切换深色模式">
+      <svg class="sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-14.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      <svg class="moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    </button>
+  </header>
+  <p class="lead">改消费金额或小费比例，小费和总额会马上更新。</p>
+  <section>
+    <label for="amount"><span class="lbl">消费金额</span>
+      <div class="row"><span class="sym" aria-hidden="true">¥</span><input id="amount" inputmode="decimal" autocomplete="off" placeholder="0.00"></div>
+    </label>
+    <label class="field" for="rate"><span class="lbl">小费比例</span>
+      <div class="row"><input id="rate" inputmode="decimal" autocomplete="off" placeholder="0" value="15"><span class="sym" aria-hidden="true">%</span></div>
+    </label>
+    <div class="presets" id="presets"></div>
+    <dl class="results">
+      <div class="line"><dt class="lbl">小费</dt><dd class="num" id="tip">¥0.00</dd></div>
+      <div class="line total"><dt>总额</dt><dd class="num" id="total">¥0.00</dd></div>
+    </dl>
+  </section>
+</main>
+<!-- Results markup (labels/layout) is reconstructed: the share payload truncates the tail of src/routes/index.tsx. Logic and ids are from the original. -->
+<script>
+// Logic ported from source/src/routes/index.tsx
+const PRESETS=["10","15","18","20"];
+const $=id=>document.getElementById(id);
+const toNumber=raw=>{const n=Number(raw);return(!Number.isFinite(n)||n<0)?0:n};
+const roundMoney=n=>Math.round((n+Number.EPSILON)*100)/100;
+const formatYuan=n=>{const[w,f]=n.toFixed(2).split(".");return`¥${w.replace(/\B(?=(\d{3})+(?!\d))/g,",")}.${f}`};
+function calc(){const bill=toNumber($("amount").value),pct=toNumber($("rate").value);const tip=roundMoney(bill*pct/100);$("tip").textContent=formatYuan(tip);$("total").textContent=formatYuan(roundMoney(bill+tip));
+  document.querySelectorAll("#presets button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.p===$("rate").value)));}
+PRESETS.forEach(p=>{const b=document.createElement("button");b.type="button";b.dataset.p=p;b.textContent=p+"%";b.onclick=()=>{$("rate").value=p;calc()};$("presets").appendChild(b)});
+$("amount").addEventListener("input",calc);$("rate").addEventListener("input",calc);
+$("theme-toggle").onclick=()=>{const next=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=next;localStorage.setItem("tip-theme",next)};
+calc();
+</script>
+</body>
+</html>
